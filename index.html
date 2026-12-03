@@ -6,19 +6,7 @@
   <title>StudioPro Master Admin Panel | Secure Control Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-    body { font-family: 'Inter', sans-serif; }
-  </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- SECURE ADMIN LOGIN GATE (EMAIL & PASSWORD ONLY) -->
+  <!-- SECURE ADMIN LOGIN GATE (GOOGLE + EMAIL & PASSWORD FOR AUTHORIZED ADMIN ONLY) -->
   <div id="admin-auth-gate" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
       <div class="px-6 py-5 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white text-center">
@@ -30,6 +18,18 @@
       </div>
 
       <div class="p-6 space-y-4">
+        <!-- Google Admin Login / Signup Button -->
+        <button type="button" id="admin-google-auth-btn" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-md transition">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4" />
+          <span>Continue with Google (Admin Login / Signup)</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px flex-1 bg-slate-800"></div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">OR Email & Password</span>
+          <div class="h-px flex-1 bg-slate-800"></div>
+        </div>
+
         <form id="admin-login-form" class="space-y-3.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-300 mb-1">Authorized Admin Email</label>
@@ -47,7 +47,7 @@
         </form>
 
         <p class="text-[11px] text-slate-500 text-center">
-          Restricted Access • Only the verified Master Admin Email & Password can unlock this control center.
+          Restricted Access • Only the verified Master Admin Email (<strong class="text-slate-300">ankitgameboy1@gmail.com</strong>) can unlock via Google or Password.
         </p>
       </div>
     </div>
@@ -272,6 +272,10 @@
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -304,6 +308,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     const SETTINGS_DOC = doc(db, 'studio_config', 'global');
     const ADMIN_LOCK_DOC = doc(db, 'studio_config', 'admin_lock');
@@ -342,14 +348,59 @@
 
     function formatAdminAuthErr(err) {
       const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        return `Domain (${window.location.hostname}) is not authorized in Firebase Console -> Authentication -> Settings -> Authorised domains.`;
+      }
       if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
         return 'Invalid Admin Email or Password!';
       }
       if (code === 'auth/operation-not-allowed') {
-        return 'Please enable Email/Password sign-in in Firebase Console -> Authentication -> Sign-in method.';
+        return 'Please enable Google & Email/Password sign-in in Firebase Console -> Authentication -> Sign-in method.';
       }
       return err?.message || 'Authentication failed.';
     }
+
+    // Handle redirect return if Google popup fell back to redirect
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.code) {
+        const errEl = document.getElementById('admin-auth-error');
+        errEl.textContent = formatAdminAuthErr(err);
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    // Google Admin Login / Signup Handler (Strictly Whitelisted to AUTHORIZED_ADMIN_EMAIL)
+    document.getElementById('admin-google-auth-btn').addEventListener('click', async () => {
+      const errEl = document.getElementById('admin-auth-error');
+      const gBtn = document.getElementById('admin-google-auth-btn');
+      errEl.classList.add('hidden');
+      gBtn.disabled = true;
+
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        const signedEmail = (res?.user?.email || '').toLowerCase();
+        if (signedEmail !== AUTHORIZED_ADMIN_EMAIL) {
+          await signOut(auth);
+          errEl.textContent = `Access Denied (${signedEmail}): Only ${AUTHORIZED_ADMIN_EMAIL} is authorized for Master Admin Panel.`;
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+          } catch (redirErr) {
+            errEl.textContent = formatAdminAuthErr(redirErr);
+            errEl.classList.remove('hidden');
+          }
+        } else if (code !== 'auth/popup-closed-by-user') {
+          errEl.textContent = formatAdminAuthErr(err);
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        gBtn.disabled = false;
+      }
+    });
 
     // Strict Email & Password Admin Login Handler
     document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
