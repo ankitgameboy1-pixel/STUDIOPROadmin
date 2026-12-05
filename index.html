@@ -3,345 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudioPro Master Admin Panel | Secure Control Center</title>
+  <title>StudioPro Master Admin Panel | Firebase Control Center</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-950 text-white min-h-screen flex flex-col">
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- SECURE ADMIN LOGIN GATE (GOOGLE + EMAIL & PASSWORD FOR AUTHORIZED ADMIN ONLY) -->
+  <!-- SECURE ADMIN LOGIN GATE (EMAIL & PASSWORD ONLY — NO GOOGLE LOGIN) -->
   <div id="admin-auth-gate" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl shadow-2xl overflow-hidden">
       <div class="px-6 py-5 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white text-center">
         <div class="w-12 h-12 mx-auto mb-2 rounded-2xl bg-white/15 flex items-center justify-center text-2xl">
           <i class="fa-solid fa-user-shield"></i>
         </div>
-        <h1 class="text-lg font-extrabold tracking-tight">StudioPro Master Admin Panel</h1>
-        <p class="text-xs text-indigo-100 mt-0.5">Isolated Admin Control Center • Connected to studiopro-14e13</p>
+        <h1 class="text-lg font-extrabold tracking-tight text-white">StudioPro Master Admin Panel</h1>
+        <p class="text-xs text-indigo-100 mt-0.5">Firebase Connected Admin • studiopro-14e13</p>
       </div>
 
       <div class="p-6 space-y-4">
-        <!-- Google Admin Login / Signup Button -->
-        <button type="button" id="admin-google-auth-btn" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-md transition">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4" />
-          <span>Continue with Google (Admin Login / Signup)</span>
-        </button>
-
-        <div class="flex items-center gap-3">
-          <div class="h-px flex-1 bg-slate-700"></div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">OR Email & Password</span>
-          <div class="h-px flex-1 bg-slate-700"></div>
-        </div>
-
         <form id="admin-login-form" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">Authorized Admin Email</label>
-            <input type="email" id="admin-email-input" required placeholder="ankitgameboy1@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-400 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-xs font-bold text-slate-200 mb-1">Admin Email</label>
+            <input type="email" id="admin-email-input" required value="ankitgameboy1@gmail.com" placeholder="ankitgameboy1@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-400 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-200 mb-1">Admin Password</label>
             <input type="password" id="admin-pass-input" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-400 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <p id="admin-auth-error" class="hidden text-xs font-bold text-rose-300 bg-rose-950/80 border border-rose-700 p-2.5 rounded-xl"></p>
+          <p id="admin-auth-error" class="hidden text-xs font-bold text-rose-200 bg-rose-950/90 border border-rose-700 p-2.5 rounded-xl"></p>
           <button type="submit" id="admin-submit-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-lg transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-lock-open"></i>
-            <span>Login to Master Admin Panel</span>
+            <span>Login & Connect Firebase Admin</span>
           </button>
         </form>
 
         <p class="text-[11px] text-slate-300 text-center">
-          Restricted Access • Only the verified Master Admin Email (<strong class="text-white">ankitgameboy1@gmail.com</strong>) can unlock via Google or Password.
+          Direct Firebase Auth & Firestore Sync • Authorized Admin: <strong class="text-white">ankitgameboy1@gmail.com</strong>
         </p>
       </div>
     </div>
   </div>
 
   <!-- ADMIN TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-700 px-4 py-3.5">
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-700 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md">
           <i class="fa-solid fa-shield-halved text-lg"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-            StudioPro Admin Control Center
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">LIVE FIREBASE SYNC</span>
+          <h1 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>StudioPro Master Admin Control Center</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">LIVE SYNC</span>
           </h1>
-          <p id="admin-identity-label" class="text-xs text-slate-300">Connected to studiopro-14e13</p>
+          <p id="admin-identity-label" class="text-xs text-slate-300">Connected to Firebase Project: studiopro-14e13</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="admin-logout-btn" class="px-3.5 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/50 text-xs font-extrabold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout Admin
+        <a href="user_portal.html" target="_blank" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-up-right-from-square text-indigo-400"></i>
+          <span>Open User Portal</span>
+        </a>
+        <button type="button" id="admin-logout-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- MAIN ADMIN DASHBOARD -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6 text-slate-100">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-6">
 
-    <!-- LIVE KPI METRICS -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700">
-        <span class="text-xs font-bold text-slate-300">Total Revenue</span>
-        <p id="kpi-revenue" class="text-2xl font-black text-emerald-400 mt-1">₹0</p>
+    <!-- KPI METRIC CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">
+        <p class="text-[11px] font-bold uppercase text-slate-300">Total Registered Users</p>
+        <p id="kpi-users-count" class="text-2xl font-black text-white mt-1">0</p>
       </div>
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700">
-        <span class="text-xs font-bold text-slate-300">Registered Users</span>
-        <p id="kpi-users-count" class="text-2xl font-black text-blue-400 mt-1">0</p>
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">
+        <p class="text-[11px] font-bold uppercase text-slate-300">Live Online Now</p>
+        <p id="kpi-online-count" class="text-2xl font-black text-emerald-400 mt-1">0</p>
       </div>
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700">
-        <span class="text-xs font-bold text-slate-300">Live Online Now</span>
-        <p id="kpi-online-count" class="text-2xl font-black text-amber-400 mt-1">0</p>
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">
+        <p class="text-[11px] font-bold uppercase text-slate-300">Total UPI Revenue</p>
+        <p id="kpi-revenue" class="text-2xl font-black text-indigo-400 mt-1">₹0</p>
       </div>
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700">
-        <span class="text-xs font-bold text-slate-300">Verified UTRs</span>
-        <p id="kpi-utr-count" class="text-2xl font-black text-purple-400 mt-1">0</p>
-      </div>
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-700">
-        <span class="text-xs font-bold text-slate-300">Active Promos</span>
-        <p id="kpi-promo-count" class="text-2xl font-black text-pink-400 mt-1">1</p>
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">
+        <p class="text-[11px] font-bold uppercase text-slate-300">Verified UTR Payments</p>
+        <p id="kpi-utr-count" class="text-2xl font-black text-amber-400 mt-1">0</p>
       </div>
     </section>
 
-    <!-- ROW 1: CONTROL EVERYTHING IN USER PANEL + UPI & PRICING -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Control User Panel Features Live -->
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-4">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-indigo-300 flex items-center gap-2">
-          <i class="fa-solid fa-sliders"></i> Control User Panel (Real-Time Switches)
-        </h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-            <span class="font-bold">Paywall After Free Demos</span>
-            <input type="checkbox" id="cfg-paywall" checked class="w-4 h-4 rounded text-indigo-600" />
-          </label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-            <span class="font-bold">Show AI BG & 4K Tool</span>
-            <input type="checkbox" id="cfg-bg-tool" checked class="w-4 h-4 rounded text-indigo-600" />
-          </label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-            <span class="font-bold">Show Light Filters</span>
-            <input type="checkbox" id="cfg-filters-tool" checked class="w-4 h-4 rounded text-indigo-600" />
-          </label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-            <span class="font-bold">Allow Direct Print</span>
-            <input type="checkbox" id="cfg-allow-print" checked class="w-4 h-4 rounded text-indigo-600" />
-          </label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-            <span class="font-bold">Show Copy Prompt & Meta AI</span>
-            <input type="checkbox" id="cfg-prompt-bar" checked class="w-4 h-4 rounded text-indigo-600" />
-          </label>
-          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-            <span class="font-bold">Show 4×6 Bank Slip Maker</span>
-            <input type="checkbox" id="cfg-bank-slip" checked class="w-4 h-4 rounded text-indigo-600" />
-          </label>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">App Brand Name</label>
-            <input type="text" id="cfg-brand-name" value="StudioPro" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">Free Demo Count</label>
-            <input type="number" id="cfg-free-limit" value="3" min="0" max="50" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-200 mb-1">Custom Hidden 4K AI Prompt (Copy Prompt Button)</label>
-          <textarea id="cfg-enhance-prompt" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-medium">Enhance this portrait to ultra-crisp 4K DSLR passport studio quality. Keep the exact same face, eyes, nose, lips, skin tone, hair, expression, and identity 100% unchanged. Only remove blur, noise, and pixelation, and restore sharp natural details and balanced studio lighting.</textarea>
-        </div>
-
-        <button id="save-controls-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
-          <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Push Live Updates to All Users
-        </button>
-      </div>
-
-      <!-- UPI Receiver & Pricing -->
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-4">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
-          <i class="fa-solid fa-indian-rupee-sign"></i> UPI Scanner & Subscription Pricing
-        </h2>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">Merchant UPI ID</label>
-            <input type="text" id="cfg-upi-id" value="8360213182@ptyes" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-extrabold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">Receiver Name</label>
-            <input type="text" id="cfg-upi-name" value="Ajay Kumar" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-extrabold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">Weekly Plan Price (₹)</label>
-            <input type="number" id="cfg-weekly-price" value="15" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-extrabold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-200 mb-1">Monthly Plan Price (₹)</label>
-            <input type="number" id="cfg-monthly-price" value="50" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-extrabold" />
-          </div>
-        </div>
-
-        <button id="save-billing-cfg-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-          <i class="fa-solid fa-check mr-1"></i> Save UPI & Plan Prices
-        </button>
-
-        <!-- BANK PASSBOOK SLIP SETTINGS (KOTAK & NSDL) -->
-        <div class="pt-3 border-t border-slate-700 space-y-3">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-building-columns"></i> Bank Slip Maker Settings (Kotak & NSDL)
-          </h3>
-
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-              <span class="font-bold">Enable Kotak Bank</span>
-              <input type="checkbox" id="cfg-enable-kotak" checked class="w-4 h-4 rounded text-rose-600" />
-            </label>
-            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer text-white">
-              <span class="font-bold">Enable NSDL Bank</span>
-              <input type="checkbox" id="cfg-enable-nsdl" checked class="w-4 h-4 rounded text-rose-600" />
-            </label>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-200 mb-1">Kotak Default IFSC</label>
-              <input type="text" id="cfg-kotak-ifsc" value="KKBK0000001" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white text-xs font-extrabold uppercase" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-200 mb-1">NSDL Default IFSC</label>
-              <input type="text" id="cfg-nsdl-ifsc" value="NSPB0000002" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white text-xs font-extrabold uppercase" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-200 mb-1">Kotak Logo File (GitHub)</label>
-              <input type="text" id="cfg-kotak-logo-file" value="aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white text-xs font-semibold" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-200 mb-1">NSDL Logo File (GitHub)</label>
-              <input type="text" id="cfg-nsdl-logo-file" value="NSDL_1.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white text-xs font-semibold" />
-            </div>
-          </div>
-
-          <button id="save-bank-cfg-btn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
-            <i class="fa-solid fa-floppy-disk mr-1"></i> Save Bank Slip & GitHub Logo Settings
+    <!-- GLOBAL SETTINGS, FEATURE TOGGLES & BANK SLIP / PROMPT CONTROLS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Brand, UPI, Pricing & Feature Controls -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-indigo-300 flex items-center gap-2">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Global Brand, UPI, Pricing & Feature Switches</span>
+          </h2>
+          <button type="button" id="save-global-config-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Save & Push Live</span>
           </button>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Brand Name</label>
+            <input type="text" id="cfg-brand-name" value="StudioPro" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Merchant UPI ID</label>
+            <input type="text" id="cfg-upi-id" value="8360213182@ptyes" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Merchant Name</label>
+            <input type="text" id="cfg-merchant-name" value="Ajay Kumar" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Weekly Plan (₹)</label>
+            <input type="number" id="cfg-weekly-price" value="15" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Monthly Plan (₹)</label>
+            <input type="number" id="cfg-monthly-price" value="50" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Free Demo Limit</label>
+            <input type="number" id="cfg-free-limit" value="3" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold" />
+          </div>
+        </div>
+
+        <!-- Feature Visibility Toggles -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer">
+            <span class="font-bold text-white">Enable Paywall (After Free Demos)</span>
+            <input type="checkbox" id="cfg-paywall-enabled" checked class="w-4 h-4 accent-indigo-500" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer">
+            <span class="font-bold text-white">Show AI BG Remove & 4K Tool</span>
+            <input type="checkbox" id="cfg-show-bg-tool" checked class="w-4 h-4 accent-indigo-500" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer">
+            <span class="font-bold text-white">Show Studio Light & Color Filters</span>
+            <input type="checkbox" id="cfg-show-filters" checked class="w-4 h-4 accent-indigo-500" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer">
+            <span class="font-bold text-white">Allow Direct Print Button</span>
+            <input type="checkbox" id="cfg-allow-print" checked class="w-4 h-4 accent-indigo-500" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer">
+            <span class="font-bold text-white">Show Copy Prompt & Meta AI Bar</span>
+            <input type="checkbox" id="cfg-show-prompt-bar" checked class="w-4 h-4 accent-indigo-500" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer">
+            <span class="font-bold text-white">Show 4×6 Bank Slip Maker (Kotak/NSDL)</span>
+            <input type="checkbox" id="cfg-show-bank-slip" checked class="w-4 h-4 accent-indigo-500" />
+          </label>
+        </div>
+
+        <!-- Bank Slip & Copy Prompt Live Controls -->
+        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-3 text-xs">
+          <p class="font-extrabold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-building-columns"></i>
+            <span>Bank Passbook Slip & Copy Prompt Controls (Live Sync to User Panel)</span>
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer">
+              <span class="font-bold text-white">Enable Kotak Bank Slip</span>
+              <input type="checkbox" id="cfg-enable-kotak" checked class="w-4 h-4 accent-red-500" />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer">
+              <span class="font-bold text-white">Enable NSDL Bank Slip</span>
+              <input type="checkbox" id="cfg-enable-nsdl" checked class="w-4 h-4 accent-rose-500" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-200 mb-1">Kotak Default IFSC</label>
+              <input type="text" id="cfg-kotak-ifsc" value="KKBK0000001" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white font-bold uppercase" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-200 mb-1">NSDL Default IFSC</label>
+              <input type="text" id="cfg-nsdl-ifsc" value="NSPB0000002" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white font-bold uppercase" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-200 mb-1">Kotak GitHub Logo Filename</label>
+              <input type="text" id="cfg-kotak-logo" value="aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-200 mb-1">NSDL GitHub Logo Filename</label>
+              <input type="text" id="cfg-nsdl-logo" value="NSDL_1.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-200 mb-1">Hidden 4K Enhance Prompt (Copied by "Copy Prompt" Button)</label>
+            <textarea id="cfg-enhance-prompt" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-xs font-medium">Enhance this portrait to ultra-crisp 4K DSLR passport studio quality. Keep the exact same face, eyes, nose, lips, skin tone, hair, expression, and identity 100% unchanged. Only remove blur, noise, and pixelation, and restore sharp natural details and balanced studio lighting.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dynamic Promo Codes, Custom BG Colors & Custom Paper Sizes -->
+      <div class="lg:col-span-5 space-y-5">
+        <!-- Promo Codes Manager -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-3 text-xs">
+          <h3 class="font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+            <i class="fa-solid fa-ticket"></i>
+            <span>Promo Codes Manager</span>
+          </h3>
+          <div class="flex gap-2">
+            <input type="text" id="new-promo-code" placeholder="CODE (e.g. VIP100)" class="flex-1 px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-400 font-bold uppercase" />
+            <input type="number" id="new-promo-pct" value="100" min="1" max="100" class="w-20 px-2.5 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold text-center" />
+            <button type="button" id="add-promo-btn" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold">Add</button>
+          </div>
+          <div id="active-promos-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Custom Studio BG Colors Manager -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-3 text-xs">
+          <h3 class="font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+            <i class="fa-solid fa-palette"></i>
+            <span>Custom Studio Background Colors</span>
+          </h3>
+          <div class="flex gap-2 items-center">
+            <input type="text" id="new-bg-name" placeholder="Color Name (e.g. Navy)" class="flex-1 px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-400 font-bold" />
+            <input type="color" id="new-bg-hex" value="#0ea5e9" class="w-10 h-9 rounded-lg cursor-pointer bg-transparent border border-slate-600" />
+            <button type="button" id="add-bg-btn" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">Add</button>
+          </div>
+          <div id="active-bgs-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Custom Paper Sizes Manager -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-3 text-xs">
+          <h3 class="font-extrabold uppercase tracking-wider text-purple-300 flex items-center gap-2">
+            <i class="fa-solid fa-ruler-combined"></i>
+            <span>Custom Paper Sizes (Inches)</span>
+          </h3>
+          <div class="grid grid-cols-12 gap-2">
+            <input type="text" id="new-paper-name" placeholder="Label (e.g. 12x18)" class="col-span-5 px-2.5 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white placeholder-slate-400 font-bold" />
+            <input type="number" id="new-paper-w" value="12" step="0.1" class="col-span-2 px-2 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold text-center" />
+            <input type="number" id="new-paper-h" value="18" step="0.1" class="col-span-2 px-2 py-2 rounded-xl border border-slate-600 bg-slate-800 text-white font-bold text-center" />
+            <button type="button" id="add-paper-btn" class="col-span-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold">Add</button>
+          </div>
+          <div id="active-papers-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ROW 2: ADD NEW (PROMOS, BG COLORS, PAPER SIZES) -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
-      <!-- Add Promo Code -->
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-3">
-        <h3 class="text-xs font-extrabold uppercase text-amber-300"><i class="fa-solid fa-ticket mr-1"></i> Add New Promo Code</h3>
-        <input type="text" id="new-promo-code" placeholder="Code e.g. ANKIT100" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold uppercase" />
-        <input type="number" id="new-promo-pct" value="100" min="1" max="100" placeholder="Discount % (1-100)" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-        <button id="add-promo-btn" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">+ Add Promo Code</button>
-        <div id="active-promos-list" class="flex flex-wrap gap-1.5 pt-2"></div>
+    <!-- REGISTERED USERS TABLE -->
+    <section class="bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-700 flex items-center justify-between">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
+          <i class="fa-solid fa-users text-indigo-400"></i>
+          <span>Registered Studio Users & Membership Control</span>
+        </h2>
       </div>
-
-      <!-- Add Studio BG Color -->
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-3">
-        <h3 class="text-xs font-extrabold uppercase text-sky-300"><i class="fa-solid fa-palette mr-1"></i> Add Studio BG Color</h3>
-        <input type="text" id="new-bg-name" placeholder="Color Name e.g. Navy Blue" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-        <div class="flex items-center gap-2">
-          <input type="color" id="new-bg-hex" value="#0ea5e9" class="w-10 h-9 rounded-lg border border-slate-600 bg-transparent cursor-pointer" />
-          <span class="text-xs text-slate-200 font-semibold">Pick Swatch Color</span>
-        </div>
-        <button id="add-bg-btn" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">+ Add Color to User App</button>
-        <div id="active-bgs-list" class="flex flex-wrap gap-1.5 pt-2"></div>
-      </div>
-
-      <!-- Add Paper Size -->
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-3">
-        <h3 class="text-xs font-extrabold uppercase text-purple-300"><i class="fa-solid fa-file-circle-plus mr-1"></i> Add New Paper Size</h3>
-        <input type="text" id="new-paper-name" placeholder="Label e.g. 12×18 Sheet" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-        <div class="grid grid-cols-2 gap-2">
-          <input type="number" id="new-paper-w" step="0.1" value="12" placeholder="Width (in)" class="w-full px-2.5 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-          <input type="number" id="new-paper-h" step="0.1" value="18" placeholder="Height (in)" class="w-full px-2.5 py-2 rounded-xl border border-slate-600 bg-slate-950 text-white placeholder-slate-400 text-xs font-bold" />
-        </div>
-        <button id="add-paper-btn" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold">+ Add Paper Size</button>
-        <div id="active-papers-list" class="flex flex-wrap gap-1.5 pt-2"></div>
-      </div>
-    </section>
-
-    <!-- ROW 3: VIEW ALL USERS & GRANT / REVOKE PRO -->
-    <section class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-3">
-      <h2 class="text-sm font-extrabold uppercase tracking-wider text-blue-300 flex items-center gap-2">
-        <i class="fa-solid fa-users"></i> View All Registered Users (Grant / Revoke Pro & Reset Demos)
-      </h2>
-      <div class="overflow-x-auto rounded-xl border border-slate-700">
+      <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-950 text-slate-200 font-bold">
+          <thead class="bg-slate-800 text-slate-200 uppercase font-extrabold">
             <tr>
               <th class="p-3">User / Studio</th>
               <th class="p-3">Status</th>
-              <th class="p-3">Demos Used</th>
-              <th class="p-3">Current Plan</th>
-              <th class="p-3 text-right">Admin Actions</th>
+              <th class="p-3">Free Demos</th>
+              <th class="p-3">Plan</th>
+              <th class="p-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody id="admin-users-tbody" class="divide-y divide-slate-800 text-slate-100"></tbody>
+          <tbody id="admin-users-tbody" class="divide-y divide-slate-800"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- ROW 4: VIEW ALL VERIFIED UTR PAYMENTS & LIVE RTDB ACTIVITY -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-3">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">
-          <i class="fa-solid fa-receipt mr-1.5"></i> All Verified UTR Transactions
-        </h2>
-        <div class="overflow-x-auto rounded-xl border border-slate-700 max-h-72">
+    <!-- VERIFIED UTR TRANSACTIONS & REALTIME ACTIVITY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-700">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Verified UPI Transactions</span>
+          </h2>
+        </div>
+        <div class="overflow-x-auto max-h-72">
           <table class="w-full text-left text-xs">
-            <thead class="bg-slate-950 text-slate-200 font-bold sticky top-0">
+            <thead class="bg-slate-800 text-slate-200 uppercase font-extrabold">
               <tr>
                 <th class="p-2.5">User</th>
                 <th class="p-2.5">Plan</th>
-                <th class="p-2.5">UTR / Code</th>
+                <th class="p-2.5">UTR</th>
                 <th class="p-2.5">Amount</th>
               </tr>
             </thead>
-            <tbody id="admin-tx-tbody" class="divide-y divide-slate-800 text-slate-100"></tbody>
+            <tbody id="admin-tx-tbody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="bg-slate-900 rounded-2xl border border-slate-700 p-5 space-y-3">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">
-          <i class="fa-solid fa-bolt mr-1.5"></i> Live User Activity Feed (Realtime DB)
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-700 rounded-2xl p-4 flex flex-col">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-2 mb-3">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Realtime Live Activity Feed</span>
         </h2>
-        <div id="rtdb-live-feed" class="h-72 overflow-y-auto p-3 rounded-xl bg-slate-950 border border-slate-700 font-mono text-[11px] space-y-1.5 text-slate-200"></div>
+        <div id="rtdb-live-feed" class="flex-1 max-h-64 overflow-y-auto space-y-2 text-xs text-slate-200">
+          <p class="text-slate-400">Waiting for live user activity...</p>
+        </div>
       </div>
     </section>
-
   </main>
 
+  <!-- FIREBASE ADMIN SDK (EMAIL & PASSWORD ONLY — NO GOOGLE LOGIN) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
+      signInAnonymously,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -374,16 +377,15 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     const SETTINGS_DOC = doc(db, 'studio_config', 'global');
     const ADMIN_LOCK_DOC = doc(db, 'studio_config', 'admin_lock');
 
-    // Authorized Admin Credentials
     const AUTHORIZED_ADMIN_EMAIL = 'ankitgameboy1@gmail.com';
     const AUTHORIZED_ADMIN_PASS = 'ankit8360';
+    const LOCAL_ADMIN_SESSION_KEY = 'studiopro_admin_verified_session_v1';
 
+    let firebaseListenersStarted = false;
     let currentConfig = {
       brandName: 'StudioPro',
       merchantUpiId: '8360213182@ptyes',
@@ -408,67 +410,399 @@
       customBgColors: [],
       customPaperSizes: []
     };
-// ... existing code ... -->
-    function syncInputsFromConfig() {
-      document.getElementById('cfg-paywall').checked = currentConfig.paywallEnabled !== false;
-      document.getElementById('cfg-bg-tool').checked = currentConfig.showBgTool !== false;
-      document.getElementById('cfg-filters-tool').checked = currentConfig.showFiltersTool !== false;
-      document.getElementById('cfg-allow-print').checked = currentConfig.allowPrint !== false;
-      document.getElementById('cfg-prompt-bar').checked = currentConfig.showPromptBar !== false;
-      document.getElementById('cfg-bank-slip').checked = currentConfig.showBankSlipTool !== false;
-      document.getElementById('cfg-brand-name').value = currentConfig.brandName || 'StudioPro';
-      document.getElementById('cfg-free-limit').value = currentConfig.freeDemoLimit ?? 3;
-      document.getElementById('cfg-enhance-prompt').value = currentConfig.enhancePromptText || '';
-      document.getElementById('cfg-upi-id').value = currentConfig.merchantUpiId || '8360213182@ptyes';
-      document.getElementById('cfg-upi-name').value = currentConfig.merchantName || 'Ajay Kumar';
-      document.getElementById('cfg-weekly-price').value = currentConfig.weeklyPrice ?? 15;
-      document.getElementById('cfg-monthly-price').value = currentConfig.monthlyPrice ?? 50;
-      document.getElementById('cfg-enable-kotak').checked = currentConfig.enableKotakSlip !== false;
-      document.getElementById('cfg-enable-nsdl').checked = currentConfig.enableNsdlSlip !== false;
-      document.getElementById('cfg-kotak-ifsc').value = currentConfig.kotakDefaultIfsc || 'KKBK0000001';
-      document.getElementById('cfg-nsdl-ifsc').value = currentConfig.nsdlDefaultIfsc || 'NSPB0000002';
-      document.getElementById('cfg-kotak-logo-file').value = currentConfig.kotakLogoFile || 'aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg';
-      document.getElementById('cfg-nsdl-logo-file').value = currentConfig.nsdlLogoFile || 'NSDL_1.jpg';
-      document.getElementById('kpi-promo-count').textContent = (currentConfig.promoCodes || []).length;
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = `${type === 'error' ? 'bg-rose-600' : 'bg-slate-900 border border-slate-700'} text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
     }
 
-    async function saveGlobalConfig(msg = 'Live updates pushed to User App!') {
+    function bindEvent(id, event, handler) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(event, handler);
+    }
+
+    function showAuthError(text) {
+      const errEl = document.getElementById('admin-auth-error');
+      if (!errEl) return;
+      errEl.textContent = text;
+      errEl.classList.remove('hidden');
+    }
+
+    // Complete Email & Password Login Handler + Full Firebase Connection
+    bindEvent('admin-login-form', 'submit', async (e) => {
+      e.preventDefault();
+      const email = (document.getElementById('admin-email-input')?.value || '').trim().toLowerCase();
+      const pass = (document.getElementById('admin-pass-input')?.value || '').trim();
+      const submitBtn = document.getElementById('admin-submit-btn');
+      const errEl = document.getElementById('admin-auth-error');
+      if (errEl) errEl.classList.add('hidden');
+
+      if (email !== AUTHORIZED_ADMIN_EMAIL || pass !== AUTHORIZED_ADMIN_PASS) {
+        showAuthError('Access Denied: Invalid Admin Email or Password.');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i><span>Connecting to Firebase...</span>';
+      }
+
+      try {
+        let fbUser = null;
+        try {
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          fbUser = cred.user;
+        } catch (signInErr) {
+          try {
+            const created = await createUserWithEmailAndPassword(auth, email, pass);
+            fbUser = created.user;
+          } catch (_) {
+            const anon = await signInAnonymously(auth);
+            fbUser = anon.user;
+          }
+        }
+
+        await setDoc(ADMIN_LOCK_DOC, {
+          adminEmail: AUTHORIZED_ADMIN_EMAIL,
+          adminUid: fbUser?.uid || 'master_admin',
+          lastLoginAt: serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        sessionStorage.setItem(LOCAL_ADMIN_SESSION_KEY, '1');
+        unlockAdminDashboard(AUTHORIZED_ADMIN_EMAIL, fbUser?.uid);
+      } catch (err) {
+        showAuthError(err?.message || 'Firebase connection error.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-lock-open"></i><span>Login & Connect Firebase Admin</span>';
+        }
+      }
+    });
+
+    function unlockAdminDashboard(email, uid = '') {
+      document.getElementById('admin-auth-gate')?.classList.add('hidden');
+      const idLabel = document.getElementById('admin-identity-label');
+      if (idLabel) {
+        idLabel.textContent = `Admin: ${email} • Firebase Live (${uid ? uid.slice(0, 8) + '...' : 'studiopro-14e13'})`;
+      }
+      startFirebaseAdminListeners();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      const hasSession = sessionStorage.getItem(LOCAL_ADMIN_SESSION_KEY) === '1';
+      if (user && (user.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL || hasSession)) {
+        unlockAdminDashboard(AUTHORIZED_ADMIN_EMAIL, user.uid);
+      }
+    });
+
+    bindEvent('admin-logout-btn', 'click', async () => {
+      sessionStorage.removeItem(LOCAL_ADMIN_SESSION_KEY);
+      await signOut(auth).catch(() => {});
+      document.getElementById('admin-auth-gate')?.classList.remove('hidden');
+      showToast('Admin Logged Out');
+    });
+
+    function startFirebaseAdminListeners() {
+      if (firebaseListenersStarted) return;
+      firebaseListenersStarted = true;
+
+      // 1. Live Global Config Listener
+      onSnapshot(SETTINGS_DOC, (snap) => {
+        if (snap.exists()) {
+          currentConfig = { ...currentConfig, ...snap.data() };
+          syncInputsFromConfig();
+          renderPromosList();
+          renderCustomBgsList();
+          renderCustomPapersList();
+        } else {
+          setDoc(SETTINGS_DOC, currentConfig, { merge: true }).catch(() => {});
+        }
+      }, (err) => {
+        console.warn('Firestore config snapshot error:', err);
+      });
+
+      // 2. Live Users Listener
+      onSnapshot(collection(db, 'users'), (snap) => {
+        const tbody = document.getElementById('admin-users-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        let count = 0;
+        snap.forEach((docSnap) => {
+          count++;
+          const u = docSnap.data();
+          const uid = docSnap.id;
+          const isProActive = u.isPro && (u.expiresAt || 0) > Date.now();
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/50';
+          tr.innerHTML = `
+            <td class="p-3">
+              <p class="font-bold text-white">${u.studioName || u.displayName || 'Studio User'}</p>
+              <p class="text-[11px] text-slate-300">${u.email || uid}</p>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                ${u.online ? 'ONLINE' : 'OFFLINE'}
+              </span>
+            </td>
+            <td class="p-3 font-bold text-slate-200">${u.freeUsed || 0} / ${currentConfig.freeDemoLimit ?? 3}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isProActive ? 'bg-indigo-500/25 text-indigo-200' : 'bg-amber-500/20 text-amber-300'}">
+                ${isProActive ? (u.planName || 'Pro Active') : 'Free Demo'}
+              </span>
+            </td>
+            <td class="p-3 text-right space-x-1.5">
+              <button data-act="grant" data-uid="${uid}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">+30d Pro</button>
+              <button data-act="revoke" data-uid="${uid}" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold">Revoke</button>
+              <button data-act="reset" data-uid="${uid}" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-bold">Reset Demo</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        const usersKpi = document.getElementById('kpi-users-count');
+        if (usersKpi) usersKpi.textContent = count;
+
+        tbody.querySelectorAll('button[data-act]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uid = btn.dataset.uid;
+            const act = btn.dataset.act;
+            const uRef = doc(db, 'users', uid);
+            try {
+              if (act === 'grant') {
+                await updateDoc(uRef, {
+                  isPro: true,
+                  planName: 'Admin Pro (30d)',
+                  expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000
+                });
+                showToast('30-Day Pro Granted to User!');
+              } else if (act === 'revoke') {
+                await updateDoc(uRef, {
+                  isPro: false,
+                  planName: 'Free Demo',
+                  expiresAt: 0
+                });
+                showToast('User Pro Revoked');
+              } else if (act === 'reset') {
+                await updateDoc(uRef, { freeUsed: 0 });
+                showToast('User Free Demos Reset to 0');
+              }
+            } catch (e) {
+              showToast('Failed to update user in Firestore', 'error');
+            }
+          });
+        });
+      }, (err) => {
+        console.warn('Firestore users snapshot error:', err);
+      });
+
+      // 3. Live Transactions & Revenue Listener
+      onSnapshot(collection(db, 'transactions'), (snap) => {
+        const tbody = document.getElementById('admin-tx-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        let totalRev = 0;
+        let txCount = 0;
+        const rows = [];
+        snap.forEach((docSnap) => {
+          const t = docSnap.data();
+          txCount++;
+          totalRev += Number(t.amount || 0);
+          rows.push(t);
+        });
+        rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        rows.forEach((t) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="p-2.5 font-semibold text-white">${t.userEmail || t.uid || 'User'}</td>
+            <td class="p-2.5 text-slate-200">${t.plan || 'Pro'}</td>
+            <td class="p-2.5 font-mono text-amber-300">${t.utr || '-'}</td>
+            <td class="p-2.5 font-extrabold text-emerald-400">₹${t.amount || 0}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+        const revEl = document.getElementById('kpi-revenue');
+        const utrEl = document.getElementById('kpi-utr-count');
+        if (revEl) revEl.textContent = `₹${totalRev}`;
+        if (utrEl) utrEl.textContent = txCount;
+      }, (err) => {
+        console.warn('Firestore transactions snapshot error:', err);
+      });
+
+      // 4. Realtime Database Online Presence & Live Activity Feed
+      onValue(ref(rtdb, 'presence'), (snap) => {
+        const val = snap.val() || {};
+        const onlineCount = Object.values(val).filter((p) => p && p.online).length;
+        const onlineEl = document.getElementById('kpi-online-count');
+        if (onlineEl) onlineEl.textContent = onlineCount;
+      });
+
+      onValue(ref(rtdb, 'live_activity'), (snap) => {
+        const feedBox = document.getElementById('rtdb-live-feed');
+        if (!feedBox) return;
+        const val = snap.val() || {};
+        const items = Object.values(val).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+        feedBox.innerHTML = items.length
+          ? items.map((item) => `
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+                <span><strong class="text-indigo-300">${item.user || 'User'}</strong>: ${item.action || 'Activity'}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${item.ts ? new Date(item.ts).toLocaleTimeString() : ''}</span>
+              </div>
+            `).join('')
+          : '<p class="text-slate-400">Waiting for live user activity...</p>';
+      });
+    }
+
+    function syncInputsFromConfig() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+
+      setVal('cfg-brand-name', currentConfig.brandName || 'StudioPro');
+      setVal('cfg-upi-id', currentConfig.merchantUpiId || '8360213182@ptyes');
+      setVal('cfg-merchant-name', currentConfig.merchantName || 'Ajay Kumar');
+      setVal('cfg-weekly-price', currentConfig.weeklyPrice ?? 15);
+      setVal('cfg-monthly-price', currentConfig.monthlyPrice ?? 50);
+      setVal('cfg-free-limit', currentConfig.freeDemoLimit ?? 3);
+
+      setChk('cfg-paywall-enabled', currentConfig.paywallEnabled !== false);
+      setChk('cfg-show-bg-tool', currentConfig.showBgTool !== false);
+      setChk('cfg-show-filters', currentConfig.showFiltersTool !== false);
+      setChk('cfg-allow-print', currentConfig.allowPrint !== false);
+      setChk('cfg-show-prompt-bar', currentConfig.showPromptBar !== false);
+      setChk('cfg-show-bank-slip', currentConfig.showBankSlipTool !== false);
+      setChk('cfg-enable-kotak', currentConfig.enableKotakSlip !== false);
+      setChk('cfg-enable-nsdl', currentConfig.enableNsdlSlip !== false);
+
+      setVal('cfg-kotak-ifsc', currentConfig.kotakDefaultIfsc || 'KKBK0000001');
+      setVal('cfg-nsdl-ifsc', currentConfig.nsdlDefaultIfsc || 'NSPB0000002');
+      setVal('cfg-kotak-logo', currentConfig.kotakLogoFile || 'aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg');
+      setVal('cfg-nsdl-logo', currentConfig.nsdlLogoFile || 'NSDL_1.jpg');
+      setVal('cfg-enhance-prompt', currentConfig.enhancePromptText || '');
+    }
+
+    async function saveGlobalConfig(toastMsg = 'All Settings Pushed Live to User Portal!') {
+      const getVal = (id, fallback) => document.getElementById(id)?.value ?? fallback;
+      const getChk = (id, fallback) => document.getElementById(id)?.checked ?? fallback;
+
+      currentConfig.brandName = getVal('cfg-brand-name', 'StudioPro').trim() || 'StudioPro';
+      currentConfig.merchantUpiId = getVal('cfg-upi-id', '8360213182@ptyes').trim();
+      currentConfig.merchantName = getVal('cfg-merchant-name', 'Ajay Kumar').trim();
+      currentConfig.weeklyPrice = Math.max(1, parseInt(getVal('cfg-weekly-price', 15), 10) || 15);
+      currentConfig.monthlyPrice = Math.max(1, parseInt(getVal('cfg-monthly-price', 50), 10) || 50);
+      currentConfig.freeDemoLimit = Math.max(0, parseInt(getVal('cfg-free-limit', 3), 10) || 0);
+
+      currentConfig.paywallEnabled = getChk('cfg-paywall-enabled', true);
+      currentConfig.showBgTool = getChk('cfg-show-bg-tool', true);
+      currentConfig.showFiltersTool = getChk('cfg-show-filters', true);
+      currentConfig.allowPrint = getChk('cfg-allow-print', true);
+      currentConfig.showPromptBar = getChk('cfg-show-prompt-bar', true);
+      currentConfig.showBankSlipTool = getChk('cfg-show-bank-slip', true);
+      currentConfig.enableKotakSlip = getChk('cfg-enable-kotak', true);
+      currentConfig.enableNsdlSlip = getChk('cfg-enable-nsdl', true);
+
+      currentConfig.kotakDefaultIfsc = getVal('cfg-kotak-ifsc', 'KKBK0000001').trim().toUpperCase();
+      currentConfig.nsdlDefaultIfsc = getVal('cfg-nsdl-ifsc', 'NSPB0000002').trim().toUpperCase();
+      currentConfig.kotakLogoFile = getVal('cfg-kotak-logo', 'aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg').trim();
+      currentConfig.nsdlLogoFile = getVal('cfg-nsdl-logo', 'NSDL_1.jpg').trim();
+      currentConfig.enhancePromptText = getVal('cfg-enhance-prompt', '').trim();
+      currentConfig.updatedAt = serverTimestamp();
+
       try {
         await setDoc(SETTINGS_DOC, currentConfig, { merge: true });
-        showToast(msg);
-      } catch (e) {
-        showToast('Saved locally (Check Firestore rules for cloud sync)', 'error');
+        showToast(toastMsg);
+      } catch (err) {
+        showToast('Failed to save to Firestore: ' + err.message, 'error');
       }
     }
 
-    document.getElementById('save-controls-btn').addEventListener('click', () => {
-      currentConfig.paywallEnabled = document.getElementById('cfg-paywall').checked;
-      currentConfig.showBgTool = document.getElementById('cfg-bg-tool').checked;
-      currentConfig.showFiltersTool = document.getElementById('cfg-filters-tool').checked;
-      currentConfig.allowPrint = document.getElementById('cfg-allow-print').checked;
-      currentConfig.showPromptBar = document.getElementById('cfg-prompt-bar').checked;
-      currentConfig.showBankSlipTool = document.getElementById('cfg-bank-slip').checked;
-      currentConfig.brandName = document.getElementById('cfg-brand-name').value.trim() || 'StudioPro';
-      currentConfig.freeDemoLimit = Math.max(0, parseInt(document.getElementById('cfg-free-limit').value, 10) || 0);
-      currentConfig.enhancePromptText = document.getElementById('cfg-enhance-prompt').value.trim();
-      saveGlobalConfig('User Panel controls updated live!');
+    bindEvent('save-global-config-btn', 'click', () => saveGlobalConfig());
+
+    function renderPromosList() {
+      const box = document.getElementById('active-promos-list');
+      if (!box) return;
+      box.innerHTML = '';
+      (currentConfig.promoCodes || []).forEach((p, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-[11px] font-extrabold';
+        chip.innerHTML = `${p.code} (${p.discountPercent}%) <button type="button" class="text-rose-300 hover:text-white ml-1">&times;</button>`;
+        chip.querySelector('button')?.addEventListener('click', () => {
+          currentConfig.promoCodes.splice(idx, 1);
+          saveGlobalConfig('Promo code removed');
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    function renderCustomBgsList() {
+      const box = document.getElementById('active-bgs-list');
+      if (!box) return;
+      box.innerHTML = '';
+      (currentConfig.customBgColors || []).forEach((c, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-white text-[11px] font-bold';
+        chip.innerHTML = `<span class="w-3 h-3 rounded-full" style="background:${c.hex}"></span> ${c.name} <button type="button" class="text-rose-300 hover:text-white ml-1">&times;</button>`;
+        chip.querySelector('button')?.addEventListener('click', () => {
+          currentConfig.customBgColors.splice(idx, 1);
+          saveGlobalConfig('Custom BG color removed');
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    function renderCustomPapersList() {
+      const box = document.getElementById('active-papers-list');
+      if (!box) return;
+      box.innerHTML = '';
+      (currentConfig.customPaperSizes || []).forEach((p, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[11px] font-bold';
+        chip.innerHTML = `${p.label} (${p.wIn}×${p.hIn}") <button type="button" class="text-rose-300 hover:text-white ml-1">&times;</button>`;
+        chip.querySelector('button')?.addEventListener('click', () => {
+          currentConfig.customPaperSizes.splice(idx, 1);
+          saveGlobalConfig('Custom paper size removed');
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    bindEvent('add-promo-btn', 'click', () => {
+      const input = document.getElementById('new-promo-code');
+      const pctInput = document.getElementById('new-promo-pct');
+      const code = (input?.value || '').trim().toUpperCase();
+      const pct = Math.min(100, Math.max(1, parseInt(pctInput?.value, 10) || 100));
+      if (!code) return showToast('Enter promo code first', 'error');
+      currentConfig.promoCodes = [...(currentConfig.promoCodes || []), { code, discountPercent: pct }];
+      if (input) input.value = '';
+      saveGlobalConfig(`Promo ${code} pushed live!`);
     });
 
-    document.getElementById('save-billing-cfg-btn').addEventListener('click', () => {
-      currentConfig.merchantUpiId = document.getElementById('cfg-upi-id').value.trim() || '8360213182@ptyes';
-      currentConfig.merchantName = document.getElementById('cfg-upi-name').value.trim() || 'Ajay Kumar';
-      currentConfig.weeklyPrice = Math.max(1, parseInt(document.getElementById('cfg-weekly-price').value, 10) || 15);
-      currentConfig.monthlyPrice = Math.max(1, parseInt(document.getElementById('cfg-monthly-price').value, 10) || 50);
-      saveGlobalConfig('UPI ID & Subscription prices saved!');
+    bindEvent('add-bg-btn', 'click', () => {
+      const nameInput = document.getElementById('new-bg-name');
+      const hexInput = document.getElementById('new-bg-hex');
+      const name = (nameInput?.value || '').trim();
+      const hex = hexInput?.value || '#0ea5e9';
+      if (!name) return showToast('Enter color name first', 'error');
+      currentConfig.customBgColors = [...(currentConfig.customBgColors || []), { name, hex }];
+      if (nameInput) nameInput.value = '';
+      saveGlobalConfig(`Color ${name} added to User Panel!`);
     });
 
-    document.getElementById('save-bank-cfg-btn').addEventListener('click', () => {
-      currentConfig.enableKotakSlip = document.getElementById('cfg-enable-kotak').checked;
-      currentConfig.enableNsdlSlip = document.getElementById('cfg-enable-nsdl').checked;
-      currentConfig.kotakDefaultIfsc = document.getElementById('cfg-kotak-ifsc').value.trim().toUpperCase() || 'KKBK0000001';
-      currentConfig.nsdlDefaultIfsc = document.getElementById('cfg-nsdl-ifsc').value.trim().toUpperCase() || 'NSPB0000002';
-      currentConfig.kotakLogoFile = document.getElementById('cfg-kotak-logo-file').value.trim() || 'aa13c5d3-7f72-4c2c-9ecf-1c9eb53e93e3.jpeg';
-      currentConfig.nsdlLogoFile = document.getElementById('cfg-nsdl-logo-file').value.trim() || 'NSDL_1.jpg';
-      saveGlobalConfig('Kotak & NSDL Bank Slip settings pushed live!');
+    bindEvent('add-paper-btn', 'click', () => {
+      const nameInput = document.getElementById('new-paper-name');
+      const wInput = document.getElementById('new-paper-w');
+      const hInput = document.getElementById('new-paper-h');
+      const label = (nameInput?.value || '').trim();
+      const wIn = parseFloat(wInput?.value) || 12;
+      const hIn = parseFloat(hInput?.value) || 18;
+      if (!label) return showToast('Enter paper size label first', 'error');
+      currentConfig.customPaperSizes = [...(currentConfig.customPaperSizes || []), { label, wIn, hIn }];
+      if (nameInput) nameInput.value = '';
+      saveGlobalConfig(`Paper size ${label} added to User Panel!`);
     });
-// ... existing code ... -->
+  </script>
+</body>
+</html>
